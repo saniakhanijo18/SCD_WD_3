@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe - SkillCraft</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at 10% 20%, #0d0d0d, #121212, #1b1b1b);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #00c3ff;
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #00c3ff;
+      margin-bottom: 20px;
+    }
+
+    .game-container {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 30px 50px;
+      box-shadow: 0 0 30px rgba(0, 195, 255, 0.2);
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 8px rgba(0, 195, 255, 0.3);
+    }
+
+    .cell:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(0, 195, 255, 0.6);
+    }
+
+    .cell.taken {
+      cursor: not-allowed;
+    }
+
+    .status {
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: 10px;
+      text-shadow: 0 0 5px #00c3ff;
+    }
+
+    button {
+      background: linear-gradient(90deg, #00c3ff, #007bff);
+      border: none;
+      padding: 10px 20px;
+      color: black;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(90deg, #007bff, #00c3ff);
+    }
+
+    .winner {
+      background: rgba(0, 255, 150, 0.3) !important;
+      box-shadow: 0 0 20px #00ff99 !important;
+    }
+
+    footer {
+      position: absolute;
+      bottom: 15px;
+      font-size: 0.9rem;
+      color: #888;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Tic Tac Toe Web Application</h1>
+  <div class="game-container">
+    <div class="status" id="statusText">Player X's Turn</div>
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+    <button id="restartBtn">Restart Game</button>
+  </div>
+
+  <footer>© SkillCraft Technology | Designed by Sania </footer>
+
+  <script>
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("statusText");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let currentPlayer = "X";
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let running = true;
+
+    const winConditions = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
+    ];
+
+    function handleClick(e) {
+      const cell = e.target;
+      const index = cell.getAttribute("data-index");
+
+      if (board[index] !== "" || !running) return;
+
+      board[index] = currentPlayer;
+      cell.textContent = currentPlayer;
+      cell.classList.add("taken");
+
+      if (checkWinner()) {
+        statusText.textContent = `🎉 Player ${currentPlayer} Wins!`;
+        running = false;
+      } else if (!board.includes("")) {
+        statusText.textContent = "It's a Draw!";
+        running = false;
+      } else {
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = `Player ${currentPlayer}'s Turn`;
+      }
+    }
+
+    function checkWinner() {
+      for (const condition of winConditions) {
+        const [a, b, c] = condition;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          highlightWinner([a, b, c]);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function highlightWinner(indices) {
+      indices.forEach((i) => cells[i].classList.add("winner"));
+    }
+
+    function restartGame() {
+      board = ["", "", "", "", "", "", "", "", ""];
+      currentPlayer = "X";
+      running = true;
+      statusText.textContent = "Player X's Turn";
+      cells.forEach((cell) => {
+        cell.textContent = "";
+        cell.classList.remove("taken", "winner");
+      });
+    }
+
+    cells.forEach((cell) => cell.addEventListener("click", handleClick));
+    restartBtn.addEventListener("click", restartGame);
+  </script>
+</body>
+</html>
